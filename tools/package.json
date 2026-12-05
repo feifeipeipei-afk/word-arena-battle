@@ -1,0 +1,17 @@
+{
+  "name": "word-arena-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "单词擂台的动作系统 / 大招演出验证脚本（开发用，不参与游戏运行）",
+  "type": "commonjs",
+  "scripts": {
+    "audit": "node audit.js",
+    "verify": "node verify.js",
+    "geom": "node geom.js",
+    "lift": "node lift-table.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "^26.0.0",
+    "sharp": "^0.35.6"
+  }
+}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <meta
+      name="description"
+      content="单词擂台：教室触控大屏上的双人单词对战游戏，离线可用。"
+    />
+    <title>单词擂台</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 8h48v48H8z' fill='%230e1430'/%3E%3Cpath d='M14 46 L30 14 L34 30 L50 18 L36 50 L32 34z' fill='%23ffd23f'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <!-- 「华丽动效」层：格斗游戏风格的演出加法，可关闭 -->
+    <link rel="stylesheet" href="css/fx-plus.css" />
+    <!-- 动作系统：新动作帧与新特效素材（随「华丽」动效启用） -->
+    <link rel="stylesheet" href="css/motion.css" />
+    <script
+      async
+      src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"
+    ></script>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <!-- 脚本按依赖顺序加载（无需构建工具，双击本文件即可运行） -->
+    <script src="js/data.js"></script>
+    <!-- 静态数据：英雄 / 学院 / 词表 / 配图 -->
+    <script src="js/core.js"></script>
+    <!-- 基础：DOM 工具 / 本地存储 / 词表 / 闯关 / 错词本 -->
+    <script src="js/audio.js"></script>
+    <!-- 音效与背景音乐（Web Audio 现场合成）+ 英文朗读 -->
+    <script src="js/fx.js"></script>
+    <!-- 战斗特效画布 -->
+    <script src="js/deck.js"></script>
+    <!-- 出题器 -->
+    <script src="js/engine.js"></script>
+    <!-- 对战规则引擎 + 电脑 AI -->
+    <script src="js/screens-home.js"></script>
+    <script src="js/screens-setup.js"></script>
+    <script src="js/screens-lists.js"></script>
+    <script src="js/screens-levels.js"></script>
+    <script src="js/screens-result.js"></script>
+    <script src="js/screens-battle.js"></script>
+    <script src="js/fx-plus.js"></script>
+    <!-- 战斗界面的「华丽动效」层 -->
+    <script src="js/motion.js"></script>
+    <!-- 动作系统：多阶段动作、新动作帧、新特效素材 -->
+    <script src="js/motion-super.js"></script>
+    <!-- 大招导演：7 种大招动作类型（突进 / 腾空 / 回旋 / 瞬身 / 俯冲 / 放射 / 连发） -->
+    <script src="js/app.js"></script>
+    <!-- 外壳：舞台缩放与路由 -->
+  </body>
+</html>

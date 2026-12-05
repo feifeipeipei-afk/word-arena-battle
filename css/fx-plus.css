@@ -1,0 +1,631 @@
+/* ==========================================================================
+ * fx-plus.css —— 「华丽动效」层（借鉴拳皇 / 街霸 / 罪恶装备的演出手法）
+ * ------------------------------------------------------------------
+ * 这一层全部是"加法"：不改动原作任何样式，只在战斗中额外插入镜头、冲击帧、
+ * 斩击线、残影、速度线等元素。关掉后画面与原作完全一致。
+ *
+ * 手法清单：
+ *   打击停顿（hitstop）  命中瞬间双方定格 + 受击者高频抖动
+ *   冲击帧（impact frame）整屏反色闪白
+ *   镜头（camera）        推近 + 顺着打击方向顶一下
+ *   斩击线 / 冲击环 / 星芒 命中点的动画式特效
+ *   突进残影 + 脚下尘土   出招时的速度感
+ *   超必杀定格            速度线 + 斜向光带 + 全场压暗
+ *   危险提示              血量低于 25% 时红框脉动 + DANGER
+ * ========================================================================== */
+
+/* ---------- 镜头容器：把背景 / 暗角 / 舞台 / 特效画布包起来一起推拉 ---------- */
+.wa-camera {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: visible;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* ---------- 打击停顿：定格所有角色与飘字动画 ---------- */
+.wa-hitstop .bt-actor-inner,
+.wa-hitstop .bt-character-image,
+.wa-hitstop .bt-effects > * {
+  animation-play-state: paused !important;
+}
+
+/* 受击者在停顿期间高频抖动（格斗游戏里"卡肉"的灵魂） */
+.wa-vibrate-p1 {
+  animation: wa-vibrate-p1 0.07s linear infinite;
+}
+.wa-vibrate-p2 {
+  animation: wa-vibrate-p2 0.07s linear infinite;
+}
+@keyframes wa-vibrate-p1 {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-8px, 3px);
+  }
+  50% {
+    transform: translate(7px, -3px);
+  }
+  75% {
+    transform: translate(-5px, 2px);
+  }
+}
+@keyframes wa-vibrate-p2 {
+  0%,
+  100% {
+    transform: scaleX(-1) translate(0, 0);
+  }
+  25% {
+    transform: scaleX(-1) translate(-8px, 3px);
+  }
+  50% {
+    transform: scaleX(-1) translate(7px, -3px);
+  }
+  75% {
+    transform: scaleX(-1) translate(-5px, 2px);
+  }
+}
+
+/* ---------- 冲击帧：整屏反色两帧 ---------- */
+.wa-impact-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 26;
+  pointer-events: none;
+  background: #fff;
+  mix-blend-mode: difference;
+  animation: wa-impact-frame 0.1s steps(3) forwards;
+}
+.wa-impact-frame.wa-dark {
+  background: #000;
+  mix-blend-mode: normal;
+}
+@keyframes wa-impact-frame {
+  0% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- 速度线（超必杀 / 重击时铺满全场） ---------- */
+.wa-speedlines {
+  position: absolute;
+  left: -260px;
+  top: -260px;
+  width: 2440px;
+  height: 1600px;
+  z-index: 22;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 50%,
+    rgba(255, 255, 255, 0) 0deg 2.1deg,
+    rgba(255, 255, 255, 0.62) 2.1deg 2.5deg,
+    rgba(255, 255, 255, 0) 2.5deg 5.2deg
+  );
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 18%, #000 68%);
+  mask-image: radial-gradient(circle at 50% 50%, transparent 18%, #000 68%);
+  animation:
+    wa-speedlines-in 0.18s ease-out forwards,
+    wa-spin 7s linear infinite;
+}
+@keyframes wa-speedlines-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+@keyframes wa-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- 斜向光带：超必杀发动时横扫全场 ---------- */
+.wa-band {
+  position: absolute;
+  left: -30%;
+  top: 34%;
+  width: 160%;
+  height: 260px;
+  z-index: 23;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--wa-color, #fff) 22%,
+    #fff 50%,
+    var(--wa-color, #fff) 78%,
+    transparent 100%
+  );
+  mix-blend-mode: screen;
+  clip-path: polygon(0 42%, 100% 0, 100% 58%, 0 100%);
+  animation: wa-band 0.55s cubic-bezier(0.15, 0.9, 0.25, 1) forwards;
+}
+@keyframes wa-band {
+  0% {
+    transform: rotate(-7deg) scaleX(0);
+    opacity: 1;
+  }
+  55% {
+    transform: rotate(-7deg) scaleX(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: rotate(-7deg) scaleX(1.25);
+    opacity: 0;
+  }
+}
+
+/* ---------- 命中特效：斩击线 / 冲击环 / 星芒 ---------- */
+.wa-slash,
+.wa-ring,
+.wa-star,
+.wa-dust,
+.wa-plus {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* 斩击线：细长光刃沿各自角度向外甩出 */
+.wa-slash {
+  z-index: 19;
+}
+.wa-slash i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--len);
+  height: var(--w, 12px);
+  margin-left: calc(var(--len) / -2);
+  margin-top: calc(var(--w, 12px) / -2);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--c) 28%,
+    #fff 50%,
+    var(--c) 72%,
+    transparent 100%
+  );
+  clip-path: polygon(0 50%, 26% 0, 74% 0, 100% 50%, 74% 100%, 26% 100%);
+  filter: drop-shadow(0 0 10px var(--c));
+  transform: rotate(var(--rot)) translateX(calc(var(--dist) * 0.2)) scaleX(0);
+  animation: wa-slash 0.34s cubic-bezier(0.1, 0.9, 0.2, 1) var(--d, 0ms) both;
+}
+@keyframes wa-slash {
+  0% {
+    transform: rotate(var(--rot)) translateX(calc(var(--dist) * 0.2)) scaleX(0);
+    opacity: 1;
+  }
+  30% {
+    transform: rotate(var(--rot)) translateX(var(--dist)) scaleX(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--rot)) translateX(calc(var(--dist) * 1.7)) scaleX(0.35);
+    opacity: 0;
+  }
+}
+
+/* 冲击环：命中点向外扩散的光圈 */
+.wa-ring {
+  z-index: 18;
+}
+.wa-ring i {
+  position: absolute;
+  left: -300px;
+  top: -300px;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  border: var(--bw, 12px) solid var(--c);
+  box-shadow:
+    0 0 36px var(--c),
+    inset 0 0 36px var(--c);
+  animation: wa-ring 0.52s cubic-bezier(0.08, 0.85, 0.2, 1) both;
+}
+.wa-ring.wa-flat i {
+  animation-name: wa-ring-flat;
+}
+@keyframes wa-ring {
+  0% {
+    transform: scale(0.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+@keyframes wa-ring-flat {
+  0% {
+    transform: scale(0.06, 0.03);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.5, 0.42);
+    opacity: 0;
+  }
+}
+
+/* 星芒：命中瞬间的四角闪光 */
+.wa-star {
+  z-index: 19;
+}
+.wa-star i {
+  position: absolute;
+  left: -170px;
+  top: -170px;
+  width: 340px;
+  height: 340px;
+  background: radial-gradient(circle, #fff 0%, #fff 16%, var(--c) 42%, transparent 70%);
+  clip-path: polygon(
+    50% 0,
+    57% 43%,
+    100% 50%,
+    57% 57%,
+    50% 100%,
+    43% 57%,
+    0 50%,
+    43% 43%
+  );
+  animation: wa-star 0.3s ease-out both;
+}
+@keyframes wa-star {
+  0% {
+    transform: scale(0.15) rotate(0deg);
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1.3) rotate(22deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.9) rotate(40deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- 突进残影 ---------- */
+.wa-ghost {
+  pointer-events: none;
+  animation: wa-ghost 0.36s ease-out var(--d, 0ms) both;
+}
+.wa-ghost .bt-actor-ring,
+.wa-ghost .bt-actor-aura,
+.wa-ghost .bt-actor-shadow,
+.wa-ghost .bt-actor-halo {
+  display: none !important;
+}
+.wa-ghost .bt-actor-inner {
+  animation: none !important;
+}
+.wa-ghost .bt-idle-image {
+  opacity: 0 !important;
+}
+.wa-ghost .bt-attack-image {
+  opacity: 1 !important;
+}
+@keyframes wa-ghost {
+  0% {
+    opacity: 0.5;
+    transform: translateX(var(--from));
+    filter: brightness(1.1) saturate(1.25) drop-shadow(0 0 18px var(--c));
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--to));
+    filter: brightness(1.02) drop-shadow(0 0 6px var(--c));
+  }
+}
+.wa-ghost.bt-p2 {
+  animation-name: wa-ghost-p2;
+}
+@keyframes wa-ghost-p2 {
+  0% {
+    opacity: 0.5;
+    transform: scaleX(-1) translateX(var(--from));
+    filter: brightness(1.1) saturate(1.25) drop-shadow(0 0 18px var(--c));
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(-1) translateX(var(--to));
+    filter: brightness(1.02) drop-shadow(0 0 6px var(--c));
+  }
+}
+
+/* ---------- 脚下尘土 ---------- */
+.wa-dust {
+  z-index: 4;
+}
+.wa-dust i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 70%);
+  animation: wa-dust 0.55s ease-out var(--d, 0ms) both;
+}
+@keyframes wa-dust {
+  0% {
+    transform: translate(0, 0) scale(0.3);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* ---------- 回血：上升的十字光点 ---------- */
+.wa-plus {
+  z-index: 19;
+}
+.wa-plus i {
+  position: absolute;
+  left: -18px;
+  top: -18px;
+  width: 36px;
+  height: 36px;
+  background: #5dffb0;
+  clip-path: polygon(
+    38% 0,
+    62% 0,
+    62% 38%,
+    100% 38%,
+    100% 62%,
+    62% 62%,
+    62% 100%,
+    38% 100%,
+    38% 62%,
+    0 62%,
+    0 38%,
+    38% 38%
+  );
+  filter: drop-shadow(0 0 10px #5dffb0);
+  animation: wa-plus 0.9s ease-out var(--d, 0ms) both;
+}
+@keyframes wa-plus {
+  0% {
+    transform: translate(var(--dx), 30px) scale(0.3);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), -150px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+/* ---------- 播报横幅：先手 / 完胜 / 逆转 ---------- */
+.wa-banner {
+  position: absolute;
+  left: 0;
+  top: 168px;
+  width: 1920px;
+  z-index: 29;
+  text-align: center;
+  pointer-events: none;
+  font: italic 900 128px/1 var(--font-display);
+  color: #fff;
+  -webkit-text-stroke: 10px #1d1233;
+  text-shadow:
+    8px 11px 0 #1d1233,
+    0 0 44px var(--gold);
+  animation: wa-banner 1.15s cubic-bezier(0.12, 0.85, 0.25, 1) both;
+}
+.wa-banner small {
+  display: block;
+  margin-top: 10px;
+  font: 800 44px/1.3 var(--font-cn);
+  font-style: normal;
+  color: var(--gold);
+  -webkit-text-stroke: 0;
+  text-shadow: 3px 4px 0 #1d1233;
+  letter-spacing: 0.08em;
+}
+.wa-banner.wa-gold {
+  color: #ffd23f;
+  -webkit-text-stroke-color: #5a1d12;
+  text-shadow:
+    8px 11px 0 #3b1010,
+    0 0 54px #ff9a1c;
+}
+/* K.O. 之后用的横幅：压到"K.O."大字下面，避免重叠 */
+.wa-banner.wa-low {
+  top: 540px;
+  font-size: 104px;
+}
+@keyframes wa-banner {
+  0% {
+    opacity: 0;
+    transform: scale(2.8) skew(-10deg);
+  }
+  13% {
+    opacity: 1;
+    transform: scale(0.92) skew(-10deg);
+  }
+  21% {
+    transform: scale(1.05) skew(-10deg);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(1) skew(-10deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12) skew(-10deg);
+  }
+}
+
+/* ---------- 连击播报升级：在原作"N 连击!"下面挂评价与伤害 ---------- */
+.bt-combo-call.wa-hot {
+  animation:
+    bt-combo-call 0.95s ease-out forwards,
+    wa-hot-shake 0.16s linear 0.1s 3;
+}
+.bt-combo-call.wa-fire {
+  background: linear-gradient(180deg, #fff 10%, #ffd23f 55%, #ff5a36 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 8px #5a1d12;
+}
+.bt-combo-call .wa-rank {
+  display: block;
+  margin-top: 4px;
+  font: 900 40px/1.2 var(--font-cn);
+  font-style: normal;
+  color: var(--gold);
+  -webkit-text-stroke: 0;
+  text-shadow: 3px 4px 0 #1d1233;
+  letter-spacing: 0.1em;
+}
+@keyframes wa-hot-shake {
+  0%,
+  100% {
+    margin-left: 0;
+  }
+  25% {
+    margin-left: -8px;
+  }
+  75% {
+    margin-left: 8px;
+  }
+}
+
+/* ---------- 血条受击抖动 + 危险提示 ---------- */
+.wa-bar-shake {
+  animation: wa-bar-shake 0.3s linear;
+}
+@keyframes wa-bar-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  18% {
+    transform: translate(-7px, 4px);
+  }
+  38% {
+    transform: translate(7px, -4px);
+  }
+  58% {
+    transform: translate(-5px, 3px);
+  }
+  78% {
+    transform: translate(4px, -2px);
+  }
+}
+
+.wa-danger-tag {
+  position: absolute;
+  top: 132px;
+  left: 128px;
+  z-index: 41;
+  font: italic 900 34px/1 var(--font-display);
+  color: #ff4d6d;
+  -webkit-text-stroke: 5px #2a0b14;
+  letter-spacing: 0.08em;
+  animation: wa-danger-blink 0.5s steps(2) infinite;
+}
+.bt-hud-p2 .wa-danger-tag {
+  left: auto;
+  right: 128px;
+}
+@keyframes wa-danger-blink {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0.35;
+    transform: scale(1.06);
+  }
+}
+
+/* 濒死时该侧屏幕边缘泛红脉动 */
+.wa-low-p1::after,
+.wa-low-p2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 15;
+  pointer-events: none;
+  animation: wa-low-pulse 0.9s ease-in-out infinite;
+}
+.wa-low-p1::after {
+  background: radial-gradient(ellipse at 0% 45%, rgba(255, 40, 70, 0.34), transparent 52%);
+}
+.wa-low-p2::after {
+  background: radial-gradient(ellipse at 100% 45%, rgba(255, 40, 70, 0.34), transparent 52%);
+}
+@keyframes wa-low-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ---------- K.O. 演出：背景褪色 + 聚光 ---------- */
+.wa-ko-desat .bt-background {
+  filter: grayscale(0.92) brightness(0.55) contrast(1.2);
+  transition: filter 0.45s ease;
+}
+.wa-ko-flash {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 25;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--x, 50%) 45%,
+    #fff 0%,
+    rgba(255, 255, 255, 0.7) 12%,
+    rgba(255, 210, 63, 0.25) 34%,
+    transparent 62%
+  );
+  animation: wa-ko-flash 0.5s ease-out forwards;
+}
+@keyframes wa-ko-flash {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- 超必杀定格：角色停住，只让特写演出 ---------- */
+.wa-super-freeze .bt-actor-inner {
+  animation-play-state: paused !important;
+}
